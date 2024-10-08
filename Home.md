@@ -14,11 +14,11 @@ The goal of Espeen is to provide a system that simplifies task automation, enabl
 ## Project Links
 To help you get started, whether you're a user or a developer, refer to the following documentation:
 
-- [How to Use Espeen](https://github.com/EPITECH-ESPEEN/ESPEEN-Backend/wiki/User-Documentation)
-  A guide for users on how to interact with Espeen, set up actions, and define reactions. This page covers all user-facing features in detail.
-
 - [How to Contribute to Espeen](https://github.com/EPITECH-ESPEEN/ESPEEN-Backend/wiki/Technical-Documentation)
   Detailed instructions for developers who want to contribute to the project, including setting up the development environment, coding standards, and submitting pull requests.
+
+- [all you have to know about espeen database](https://github.com/EPITECH-ESPEEN/ESPEEN-Backend/wiki/Database-Documentation)
+  Detailed instructions for developers who want to understand how the database of the project work
 
 ---
 
