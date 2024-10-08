@@ -17,7 +17,7 @@ To help you get started, whether you're a user or a developer, refer to the foll
 - [How to Contribute to Espeen](https://github.com/EPITECH-ESPEEN/ESPEEN-Backend/wiki/Technical-Documentation)
   Detailed instructions for developers who want to contribute to the project, including setting up the development environment, coding standards, and submitting pull requests.
 
-- [all you have to know about espeen database](https://github.com/EPITECH-ESPEEN/ESPEEN-Backend/wiki/Database-Documentation)
+- [all you have to know about Espeen database](https://github.com/EPITECH-ESPEEN/ESPEEN-Backend/wiki/Database-Documentation)
   Detailed instructions for developers who want to understand how the database of the project work
 
 ---
