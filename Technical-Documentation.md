@@ -91,4 +91,49 @@ La classe `GmailRoutes` gère les routes liées à l'API Gmail, y compris la vé
 
 Pour ajouter un nouveau service API, il suffit de créer une nouvelle classe qui hérite de la classe `API` et d'implémenter la méthode `redirect_to` selon les besoins du service. Cette approche modulaire permet une intégration facile et maintenable des différents services API.
 
+## Gestion des Tokens et Authentification
+
+Ce backend gère l'authentification des utilisateurs et le stockage des tokens pour l'accès aux API externes, notamment l'API Gmail. Voici comment fonctionne le système d'authentification et de gestion des tokens.
+
+## Authentification des utilisateurs
+
+L'authentification des utilisateurs se fait via des cookies. Lorsqu'un utilisateur se connecte, un token JWT (JSON Web Token) est généré et stocké dans un cookie pour maintenir la session de l'utilisateur.
+
+### Processus d'authentification
+
+1. **Connexion de l'utilisateur :**
+   - L'utilisateur envoie ses informations d'identification (nom d'utilisateur et mot de passe).
+   - Si les informations sont valides, un token JWT est créé et renvoyé au client sous forme de cookie.
+
+2. **Vérification du token :**
+   - Pour chaque requête nécessitant une authentification, le token JWT est vérifié.
+   - Si le token est valide, l'accès aux routes sécurisées est accordé.
+   - Sinon, une réponse 401 (Non autorisé) est renvoyée.
+
+## Gestion des Tokens d'API
+
+Pour interagir avec des services externes, des tokens d'API sont nécessaires. Dans ce projet, les tokens pour l'API Gmail sont récupérés et stockés pour chaque utilisateur.
+
+### Processus de gestion des tokens
+
+1. **Obtention des tokens :**
+   - Lors de l'authentification de l'utilisateur avec Google, les tokens d'accès et de rafraîchissement sont récupérés.
+
+2. **Stockage des tokens :**
+   - Les tokens sont stockés dans la base de données à l'aide du modèle `apiKeyModels`, associé à l'utilisateur.
+
+3. **Rafraîchissement des tokens :**
+   - Avant chaque requête à l'API Gmail, le backend vérifie si le token d'accès est expiré.
+   - Si le token est expiré, le token de rafraîchissement est utilisé pour obtenir un nouveau token d'accès.
+   - Les nouveaux tokens sont ensuite mis à jour dans la base de données.
+
+## Sécurité
+
+Il est important de sécuriser les tokens JWT et les tokens d'API. Assurez-vous que :
+
+- Les tokens JWT sont signés avec une clé secrète.
+- Les tokens d'API sont stockés de manière sécurisée dans la base de données.
+- Les cookies contenant les tokens JWT sont configurés avec les attributs `HttpOnly` et `Secure` pour éviter les attaques XSS et CSRF.
+
+
 
