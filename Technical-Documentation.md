@@ -145,7 +145,17 @@ Cette section décrit les routes d'authentification utilisées pour intégrer l'
 
 Cette route redirige l'utilisateur vers l'URL d'autorisation de Google, où il peut accorder l'accès à ses données Gmail.
 
-#### Exemple de requête
+
+#### Comportement
+
+- Un lien vers l'URL d'autorisation de Google est généré à l'aide des identifiants client et des scopes définis.
+- L'utilisateur est redirigé vers cette URL pour se connecter et accorder l'accès.
+
+### 2. Callback OAuth (GET `/oauth2callback`)
+
+Cette route est appelée par Google après que l'utilisateur a autorisé l'accès. Elle récupère le code d'autorisation et échange ce code contre des tokens d'accès et de rafraîchissement.
+
+
 
 
 
