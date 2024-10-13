@@ -175,6 +175,11 @@ Cette route est appelée par Google après que l'utilisateur a autorisé l'accè
 - Assurez-vous de vérifier que l'utilisateur est authentifié avant de tenter d'échanger le code d'autorisation.
 
 
+## Conclusion
+
+Les routes d'authentification Google permettent une intégration fluide avec l'API Gmail, offrant aux utilisateurs la possibilité d'accéder à leurs emails de manière sécurisée et efficace. En suivant le processus OAuth 2.0, nous garantissons que les données des utilisateurs sont protégées tout en leur fournissant une expérience utilisateur optimale.
+
+Pour toute modification ou ajout de nouvelles fonctionnalités concernant l'authentification, il est recommandé de suivre les bonnes pratiques de sécurité et de validation des données. N'hésitez pas à consulter la documentation officielle de Google pour des informations supplémentaires sur l'API Gmail et les meilleures pratiques d'utilisation.
 
 
 
