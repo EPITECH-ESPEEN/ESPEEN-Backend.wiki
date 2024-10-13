@@ -135,5 +135,17 @@ Il est important de sécuriser les tokens JWT et les tokens d'API. Assurez-vous 
 - Les tokens d'API sont stockés de manière sécurisée dans la base de données.
 - Les cookies contenant les tokens JWT sont configurés avec les attributs `HttpOnly` et `Secure` pour éviter les attaques XSS et CSRF.
 
+# Routes d'authentification Google
+
+Cette section décrit les routes d'authentification utilisées pour intégrer l'API Google, en particulier l'API Gmail. Ces routes gèrent l'autorisation OAuth 2.0 et permettent aux utilisateurs d'accéder à leurs emails via le backend.
+
+## Routes disponibles
+
+### 1. Authentification (GET `/auth`)
+
+Cette route redirige l'utilisateur vers l'URL d'autorisation de Google, où il peut accorder l'accès à ses données Gmail.
+
+#### Exemple de requête
+
 
 
