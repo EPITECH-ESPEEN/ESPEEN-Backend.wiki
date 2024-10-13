@@ -87,7 +87,7 @@ La classe `GmailRoutes` gère les routes liées à l'API Gmail, y compris la vé
     - `access_token`: (non utilisé dans cette classe).
   - **Retourne :** Le résultat de la route spécifiée.
 
-## Ajout d'un nouveau service
+## Ajouter un nouveau service API
 
 Pour ajouter un nouveau service API, il suffit de créer une nouvelle classe qui hérite de la classe `API` et d'implémenter la méthode `redirect_to` selon les besoins du service. Cette approche modulaire permet une intégration facile et maintenable des différents services API.
 
