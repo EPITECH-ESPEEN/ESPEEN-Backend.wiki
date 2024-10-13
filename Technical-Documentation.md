@@ -49,6 +49,7 @@ interface API {
    */
   redirect_to(name: string, routes: string, params?: any, access_token?: string): any;
 }
+```
 
 ## Classes API existantes
 
