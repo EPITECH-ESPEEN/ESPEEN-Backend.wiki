@@ -156,6 +156,26 @@ Cette route redirige l'utilisateur vers l'URL d'autorisation de Google, où il p
 Cette route est appelée par Google après que l'utilisateur a autorisé l'accès. Elle récupère le code d'autorisation et échange ce code contre des tokens d'accès et de rafraîchissement.
 
 
+#### Comportement
+
+- Le code d'autorisation est récupéré depuis la requête.
+- Les tokens d'accès et de rafraîchissement sont obtenus en utilisant le code.
+- Les tokens sont stockés dans la base de données pour l'utilisateur correspondant.
+- Si l'utilisateur n'est pas authentifié, une réponse 401 (Non autorisé) est renvoyée.
+- Une fois l'authentification réussie, l'utilisateur est redirigé vers une page de services.
+
+## Gestion des erreurs
+
+- Si le code d'autorisation est manquant, une réponse 400 (Bad Request) est renvoyée.
+- En cas d'erreur lors de la récupération des tokens, une réponse 500 (Internal Server Error) est renvoyée.
+
+## Sécurité
+
+- Les tokens d'accès et de rafraîchissement doivent être stockés en toute sécurité.
+- Assurez-vous de vérifier que l'utilisateur est authentifié avant de tenter d'échanger le code d'autorisation.
+
+
+
 
 
 
