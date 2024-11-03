@@ -9,7 +9,7 @@ Welcome to the documentation for the modular backend based on Express, designed 
 - [Base API](#base-api)
 - [Existing API Classes](#existing-api-classes)
   - [DiscordApi](#discordapi)
-  - [GithubRoutes](#githubroutes)
+  - [GithubApi](#githubapi)
   - [GoogleApi](#googleapi)
   - [TwitchApi](#twitchapi)
   - [MeteoApi](#meteoapi)
