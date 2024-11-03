@@ -1,12 +1,13 @@
 # Database Documentation
 
 
-![espeen_database_diagram](https://github.com/user-attachments/assets/2c953950-5c11-4f47-a6b2-c3982d321d41)
-
-
 ## Overview
 
 This document provides a detailed description of the MongoDB schema for the application, including models for `User`, `Service`, and `ApiKey`. Each model is defined with specific fields, some of which are required, optional, or have default values. The database is designed to support multiple services and actions/reactions associated with each service, as well as API keys for user authentication.
+
+## Diagram
+
+![espeen_database_diagram](https://github.com/user-attachments/assets/2c953950-5c11-4f47-a6b2-c3982d321d41)
 
 ## Models
 
