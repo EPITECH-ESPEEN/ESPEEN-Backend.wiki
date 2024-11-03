@@ -78,35 +78,72 @@ The `DiscordApi` class manages integration with the Discord API, including messa
 
 ### 2. GithubRoutes
 
-The `GithubRoutes` class handles routes related to the GitHub API, including checking push events.
+#### API Overview
+
+The `GithubRoutes` class implements the `API` interface and leverages a `RouteMap` to define the available routes and their corresponding handler functions. The `redirect_to` method directs requests to specific GitHub API routes based on the provided route name.
 
 #### Methods
 
-- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
-
-  - **Description :** Redirects to specified routes for GitHub-related operations.
-  - **Parameters :**
-    - `name`: Service name.
-    - `routes`: Route path (`push_events`).
-    - `params`: Necessary parameters (e.g., user information).
-    - `access_token`: Access token for authentication.
-  - **Returns :** The result of the specified GitHub operation.
-
-### 3. GoogleApi
-
-The `GoogleApi` class handles integration with Google services, specifically Gmail.
-
-#### Methods
-
-- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string, user_uid?: string): Promise<any>`**
   
-  - **Description :** Routes to specific Google API operations based on provided parameters.
-  - **Parameters :**
+  - **Description**: Routes requests to specific GitHub API actions based on given parameters.
+  - **Parameters**:
     - `name`: Service name.
-    - `routes`: Route path (e.g., `send_email`, `receive_email`).
-    - `params`: Necessary parameters for the method.
+    - `routes`: Route path (e.g., `push_events`).
+    - `params`: Optional parameters required by the route.
     - `access_token`: Access token for authentication.
-  - **Returns :** The result of the specified operation.
+    - `user_uid`: Unique user identifier.
+  - **Returns**: Result of the specified GitHub operation.
+
+#### GitHub API Routes
+
+- `push_events`: Retrieves the latest push events for the authenticated user.
+
+#### OAuth2 Authentication
+
+OAuth2 authentication is set up to allow secure login with GitHub. The following steps outline the configuration:
+1. **Redirect URI**: Set up to handle the OAuth2 callback.
+2. **Access and Refresh Tokens**: Manages tokens to facilitate API access.
+3. **Scopes**: Required scopes include access to user activity and events.
+
+#### Routes
+
+- **`/github/auth`**: Initiates the OAuth2 flow with GitHub, requesting necessary permissions.
+- **`/github/callback`**: Callback URL for GitHub OAuth. After successful authentication, retrieves the access token and associates it with the user in the database.
+- **`/github/logout`**: Logs the user out by deleting the associated GitHub token from the database.
+
+#### Route Handlers
+
+Each route handler interacts with specific GitHub API endpoints and returns data in a structured format.
+
+- **getPushEvents**: Retrieves recent push events for the user, filtering out duplicate events. 
+- **GitHub Auth Handler**: Redirects the user to GitHub's OAuth authorization page to obtain an authorization code.
+- **GitHub Callback Handler**: Exchanges the authorization code for an access token and saves it in the database for future API calls.
+- **GitHub Logout Handler**: Deletes the user's GitHub token, effectively logging them out of the GitHub service within the application.
+
+#### Helper Functions
+
+1. **isAlreadyInArray**: Checks if a push event with a specific ID is already recorded to prevent duplicate entries.
+
+    ```typescript
+    function isAlreadyInArray(id: any, push_id: any) { ... }
+    ```
+
+#### Error Handling and Token Refresh
+
+Error handling is implemented across all functions to ensure reliable operation:
+- **Token Expiry**: If an access token expires, appropriate error messages are logged, and the token is removed from the database.
+- **Error Logging**: Detailed logs are generated for failed requests, aiding in debugging.
+
+#### Example Error Handling
+
+When fetching user push events, if the token is invalid or expired, an error is logged, and the function returns an empty response. The user remains informed if any issues arise.
+
+#### Logout and Session Management
+
+The `logout` route removes the user's GitHub token from the database, effectively logging them out of the GitHub service within the application.
+
+- **Logout Endpoint (`/github/logout`)**: Clears the user’s GitHub tokens from the database, ending their session.
 
 ### 4. TwitchApi
 
