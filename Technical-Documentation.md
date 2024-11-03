@@ -1,37 +1,42 @@
+
 # Technical Documentation
 # Home
 
-Bienvenue dans la documentation du backend modulaire basé sur Express, qui permet de gérer plusieurs services API externes de manière flexible.
+Welcome to the documentation for the modular backend based on Express, designed to manage multiple external API services flexibly.
 
-## Table des matières
-- [Structure des Dossiers](#structure-des-dossiers)
-- [API de Base](#api-de-base)
-- [Classes API existantes](#classes-api-existantes)
+## Table of Contents
+- [Directory Structure](#directory-structure)
+- [Base API](#base-api)
+- [Existing API Classes](#existing-api-classes)
+  - [DiscordApi](#discordapi)
+  - [GithubRoutes](#githubroutes)
+  - [GoogleApi](#googleapi)
+  - [TwitchApi](#twitchapi)
   - [MeteoApi](#meteoapi)
-  - [GmailRoutes](#gmailroutes)
-- [Ajouter un nouveau service API](#ajouter-un-nouveau-service-api)
-- [Gestion des Tokens et Authentification](#gestion-des-tokens-et-authentification)
-  - [OAuth2 Google](#oauth2-google)
+  - [YoutubeApi](#youtubeapi)
+- [Adding a New API Service](#adding-a-new-api-service)
+- [Token and Authentication Management](#token-and-authentication-management)
+  - [OAuth2 Authentication](#oauth2-authentication)
   - [JWT](#jwt)
-- [Routes d'authentification Google](#routes-dauthentification-google)
+- [Authentication Routes](#authentication-routes)
 - [Conclusion](#conclusion)
 
 ---
 
-## Structure des Dossiers
+## Directory Structure
 
-Voici un aperçu des dossiers clés du projet backend :
+The following are the key folders in the backend project:
 
-- **controllers/** : Contient les contrôleurs des services API externes.
-- **models/** : Gère les modèles de données et les interactions avec la base de données.
-- **routes/** : Contient les routes spécifiques pour les différents services API.
-- **config/** : Fichier de configuration et gestion des variables d'environnement (ex: clés API).
+- **controllers/** : Contains controllers for the external API services.
+- **models/** : Manages data models and interactions with the database.
+- **routes/** : Contains specific routes for different API services.
+- **config/** : Configuration file and management of environment variables (e.g., API keys).
 
 ---
 
-## API de Base
+## Base API
 
-Tous les services qui communiquent avec des APIs externes héritent de la classe de base `API`. Cette classe centralise la logique de gestion des routes et rend l'ajout de nouveaux services simple et modulable.
+All services that communicate with external APIs inherit from the `API` base class. This class centralizes route management logic, making it easy and modular to add new services.
 
 ### Interface `API`
 
@@ -40,147 +45,237 @@ interface API {
   ApiMap: Map<string, API>;
 
   /**
-   * Redirige une requête vers un service API avec des paramètres spécifiques.
-   * @param name Nom du service API.
-   * @param routes Chemin de l'API (ex: 'gmail.send').
-   * @param params Paramètres à envoyer à l'API.
-   * @param access_token Token d'accès pour l'authentification.
-   * @returns Données de l'API ou null en cas d'échec.
+   * Redirects a request to an API service with specific parameters.
+   * @param name Name of the API service.
+   * @param routes API route path (e.g., 'discord.send_message').
+   * @param params Parameters to send to the API.
+   * @param access_token Access token for authentication.
+   * @returns API data or null if unsuccessful.
    */
   redirect_to(name: string, routes: string, params?: any, access_token?: string): any;
 }
 ```
 
-## Classes API existantes
+## Existing API Classes
 
-Ce backend inclut plusieurs classes API qui gèrent différents services. Chaque classe hérite de la classe de base `API`, qui fournit une structure standard pour la redirection des requêtes. 
+This backend includes several API classes that manage different services. Each class inherits from the base `API` class, providing a standard structure for request redirection.
 
-## 1. MeteoApi
+### 1. DiscordApi
 
-La classe `MeteoApi` est responsable de l'intégration avec l'API de météo. Elle permet de récupérer les données météo pour une localisation donnée.
+The `DiscordApi` class manages integration with the Discord API, including message webhook and channel message fetching.
 
-### Méthodes
+#### Methods
 
 - **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
   
-  - **Description :** Récupère les données météo en fonction des paramètres fournis.
-  - **Paramètres :**
-    - `name`: Le nom du service (non utilisé dans cette classe).
-    - `routes`: Le chemin de la requête (non utilisé dans cette classe).
-    - `params`: La localisation pour laquelle récupérer les données météo.
-    - `access_token`: (non utilisé dans cette classe).
-  - **Retourne :** Un objet JSON contenant les données météo.
+  - **Description :** Routes requests to specific Discord operations based on parameters provided.
+  - **Parameters :**
+    - `name`: The service name.
+    - `routes`: Specific route (`send_message` or `receive_message`).
+    - `params`: Necessary parameters for the method (e.g., message content).
+    - `access_token`: Access token for authentication.
+  - **Returns :** Result of the specified route.
 
-## 2. GmailRoutes
+### 2. GithubRoutes
 
-La classe `GmailRoutes` gère les routes liées à l'API Gmail, y compris la vérification des emails et l'envoi d'emails.
+The `GithubRoutes` class handles routes related to the GitHub API, including checking push events.
 
-### Méthodes
+#### Methods
 
 - **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
 
-  - **Description :** Redirige vers les routes spécifiées pour gérer les opérations liées aux emails.
-  - **Paramètres :**
-    - `name`: Le nom du service (non utilisé dans cette classe).
-    - `routes`: Le chemin de la route à accéder (`recep_email` ou `send`).
-    - `params`: Les paramètres nécessaires pour la méthode (par exemple, le contenu d'un email).
-    - `access_token`: (non utilisé dans cette classe).
-  - **Retourne :** Le résultat de la route spécifiée.
+  - **Description :** Redirects to specified routes for GitHub-related operations.
+  - **Parameters :**
+    - `name`: Service name.
+    - `routes`: Route path (`push_events`).
+    - `params`: Necessary parameters (e.g., user information).
+    - `access_token`: Access token for authentication.
+  - **Returns :** The result of the specified GitHub operation.
 
-## Ajouter un nouveau service API
+### 3. GoogleApi
 
-Pour ajouter un nouveau service API, il suffit de créer une nouvelle classe qui hérite de la classe `API` et d'implémenter la méthode `redirect_to` selon les besoins du service. Cette approche modulaire permet une intégration facile et maintenable des différents services API.
+The `GoogleApi` class handles integration with Google services, specifically Gmail.
 
-## Gestion des Tokens et Authentification
+#### Methods
 
-Ce backend gère l'authentification des utilisateurs et le stockage des tokens pour l'accès aux API externes, notamment l'API Gmail. Voici comment fonctionne le système d'authentification et de gestion des tokens.
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
+  
+  - **Description :** Routes to specific Google API operations based on provided parameters.
+  - **Parameters :**
+    - `name`: Service name.
+    - `routes`: Route path (e.g., `send_email`, `receive_email`).
+    - `params`: Necessary parameters for the method.
+    - `access_token`: Access token for authentication.
+  - **Returns :** The result of the specified operation.
 
-## Authentification des utilisateurs
+### 4. TwitchApi
 
-L'authentification des utilisateurs se fait via des cookies. Lorsqu'un utilisateur se connecte, un token JWT (JSON Web Token) est généré et stocké dans un cookie pour maintenir la session de l'utilisateur.
+#### API Overview
 
-### Processus d'authentification
+The `TwitchApi` class extends the base `API` class and utilizes a `RouteMap` to define supported routes and corresponding handler functions. The `redirect_to` method redirects requests to specific Twitch API routes based on the provided route name.
 
-1. **Connexion de l'utilisateur :**
-   - L'utilisateur envoie ses informations d'identification (nom d'utilisateur et mot de passe).
-   - Si les informations sont valides, un token JWT est créé et renvoyé au client sous forme de cookie.
+#### Methods
 
-2. **Vérification du token :**
-   - Pour chaque requête nécessitant une authentification, le token JWT est vérifié.
-   - Si le token est valide, l'accès aux routes sécurisées est accordé.
-   - Sinon, une réponse 401 (Non autorisé) est renvoyée.
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
+  
+  - **Description :** Routes to specific Twitch API actions based on provided parameters.
+  - **Parameters :**
+    - `name`: Service name.
+    - `routes`: Route path (e.g., `getUserIdFromAccessToken`, `update_description`).
+    - `params`: Necessary parameters.
+    - `access_token`: Access token for authentication.
+  - **Returns :** Result of the specified Twitch operation.
+  
+#### Twitch API Routes
 
-## Gestion des Tokens d'API
+- `getUserIdFromAccessToken`: Retrieves the Twitch user ID using the access token.
+- `update_description`: Updates the user’s Twitch profile description.
+- `get_banned_users`: Retrieves a list of users banned from a specified channel.
+- `get_modos`: Retrieves the list of moderators for a channel.
+- `get_channel_infos`: Retrieves information about a Twitch channel.
+- `get_user_clips`: Fetches user-created clips.
+- `get_top_games`: Retrieves the top games on Twitch.
+- `get_followed_channels`: Retrieves channels followed by the user.
+- `get_channel_subscriptions`: Retrieves subscriptions for the user’s channel.
+- `send_chat_announcement`: Sends a chat announcement in the broadcaster’s channel.
 
-Pour interagir avec des services externes, des tokens d'API sont nécessaires. Dans ce projet, les tokens pour l'API Gmail sont récupérés et stockés pour chaque utilisateur.
+#### OAuth2 Authentication
 
-### Processus de gestion des tokens
+OAuth2 authentication is set up using the `passport-oauth2` strategy, enabling secure login with Twitch. This includes:
+1. **Session Configuration**: Uses `express-session` to manage user sessions.
+2. **OAuth2 Strategy Setup**: Configures `passport` with Twitch’s OAuth2 URLs, client credentials, and callback URL.
+3. **Scopes**: Required scopes include managing moderators, reading subscriptions, editing user profiles, and more.
+4. **Serialization and Deserialization**: `serializeUser` and `deserializeUser` functions manage sessions in `passport`.
 
-1. **Obtention des tokens :**
-   - Lors de l'authentification de l'utilisateur avec Google, les tokens d'accès et de rafraîchissement sont récupérés.
+#### Routes
+- **`/twitch/auth`**: Initiates the OAuth2 flow with Twitch, requesting permissions specified in the required scopes.
+- **`/twitch/callback`**: Callback URL for Twitch OAuth. On successful authentication, it retrieves access and refresh tokens and links the Twitch account to the user in the database.
+- **`/twitch/logout`**: Logs the user out by deleting the associated Twitch token from the database.
 
-2. **Stockage des tokens :**
-   - Les tokens sont stockés dans la base de données à l'aide du modèle `apiKeyModels`, associé à l'utilisateur.
+#### Route Handlers
 
-3. **Rafraîchissement des tokens :**
-   - Avant chaque requête à l'API Gmail, le backend vérifie si le token d'accès est expiré.
-   - Si le token est expiré, le token de rafraîchissement est utilisé pour obtenir un nouveau token d'accès.
-   - Les nouveaux tokens sont ensuite mis à jour dans la base de données.
+Each route handler interacts with a specific Twitch API endpoint and returns data in a structured format.
 
-## Sécurité
+- **getUserIdFromAccessToken**: Fetches the user ID from Twitch using the access token. This ID is required for accessing other resources linked to the user.
+- **updateTwitchUserDescription**: Updates the user’s profile description on Twitch.
+- **getTwitchBannedUser**: Retrieves a list of banned users from the broadcaster’s channel.
+- **getTwitchModerators**: Retrieves the list of moderators for a channel.
+- **getTwitchChannelInfo**: Retrieves information about a Twitch channel.
+- **getTwitchUserClips**: Fetches clips created by the user, with a default limit of 5 clips.
+- **getTwitchTopGames**: Fetches the top games currently on Twitch.
+- **getTwitchFollowedChannels**: Fetches a list of channels followed by the authenticated user.
+- **getTwitchChannelSubscriptions**: Retrieves subscriptions for a user’s channel.
+- **sendTwitchChatAnnouncement**: Sends a chat announcement to the broadcaster’s channel.
 
-Il est important de sécuriser les tokens JWT et les tokens d'API. Assurez-vous que :
+#### Twitch API Utility Functions
 
-- Les tokens JWT sont signés avec une clé secrète.
-- Les tokens d'API sont stockés de manière sécurisée dans la base de données.
-- Les cookies contenant les tokens JWT sont configurés avec les attributs `HttpOnly` et `Secure` pour éviter les attaques XSS et CSRF.
+1. **refreshTwitchAccessToken**: Refreshes the access token using the stored refresh token. If the refresh token is invalid, the user is logged out by deleting the token from the database.
+2. **getFormattedToken**: Utility function that retrieves and formats the token from request headers.
 
-# Routes d'authentification Google
+These utility functions help manage the access token lifecycle, ensuring that API requests remain authenticated even if the token expires.
 
-Cette section décrit les routes d'authentification utilisées pour intégrer l'API Google, en particulier l'API Gmail. Ces routes gèrent l'autorisation OAuth 2.0 et permettent aux utilisateurs d'accéder à leurs emails via le backend.
+#### Error Handling and Token Refresh
 
-## Routes disponibles
+Error handling is implemented across all functions to ensure smooth operations:
+- **Token Expiry**: If an access token expires, `refreshTwitchAccessToken` is called to obtain a new access token. If the refresh attempt fails, the token is removed from the database, and the user is logged out.
+- **Error Logging**: Detailed logs are provided for failed requests and token refresh errors, aiding in debugging.
 
-### 1. Authentification (GET `/auth`)
+#### Example Error Handling
+- When fetching user information, if the token is invalid or expired, a refresh attempt is made. If refreshing fails, the function returns `null`, and the user is logged out.
+- Responses are formatted to include the `user_uid` and data from the Twitch API or a failure message if the request was unsuccessful.
 
-Cette route redirige l'utilisateur vers l'URL d'autorisation de Google, où il peut accorder l'accès à ses données Gmail.
+#### Logout and Session Management
 
+The `logout` route removes the user's Twitch token from the database, effectively logging them out of Twitch within the application.
 
-#### Comportement
+- **Logout Endpoint (`/twitch/logout`)**: Clears the user’s Twitch tokens from the database, terminating their session.
 
-- Un lien vers l'URL d'autorisation de Google est généré à l'aide des identifiants client et des scopes définis.
-- L'utilisateur est redirigé vers cette URL pour se connecter et accorder l'accès.
+### 5. MeteoApi
 
-### 2. Callback OAuth (GET `/oauth2callback`)
+The `MeteoApi` class manages weather data requests, integrating with an external weather API.
 
-Cette route est appelée par Google après que l'utilisateur a autorisé l'accès. Elle récupère le code d'autorisation et échange ce code contre des tokens d'accès et de rafraîchissement.
+#### Methods
 
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
+  
+  - **Description :** Fetches weather data for a specified location.
+  - **Parameters :**
+    - `name`: Service name.
+    - `routes`: Route path (`get_weather`).
+    - `params`: Location details.
+    - `access_token`: (Not used).
+  - **Returns :** JSON object with weather data.
 
-#### Comportement
+### 6. YoutubeApi
 
-- Le code d'autorisation est récupéré depuis la requête.
-- Les tokens d'accès et de rafraîchissement sont obtenus en utilisant le code.
-- Les tokens sont stockés dans la base de données pour l'utilisateur correspondant.
-- Si l'utilisateur n'est pas authentifié, une réponse 401 (Non autorisé) est renvoyée.
-- Une fois l'authentification réussie, l'utilisateur est redirigé vers une page de services.
+The `YoutubeApi` class handles YouTube API interactions, specifically checking for new videos on subscribed channels.
 
-## Gestion des erreurs
+#### Methods
 
-- Si le code d'autorisation est manquant, une réponse 400 (Bad Request) est renvoyée.
-- En cas d'erreur lors de la récupération des tokens, une réponse 500 (Internal Server Error) est renvoyée.
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
+  
+  - **Description :** Checks for recent videos from subscribed YouTube channels.
+  - **Parameters :**
+    - `name`: Service name.
+    - `routes`: Route path (`new_video`).
+    - `params`: Necessary parameters.
+    - `access_token`: Access token for YouTube API.
+  - **Returns :** Recent video data.
 
-## Sécurité
+---
 
-- Les tokens d'accès et de rafraîchissement doivent être stockés en toute sécurité.
-- Assurez-vous de vérifier que l'utilisateur est authentifié avant de tenter d'échanger le code d'autorisation.
+## Adding a New API Service
 
+To add a new API service, create a new class that inherits from the `API` class and implement the `redirect_to` method according to the service's needs. This modular approach allows for easy and maintainable integration of different API services.
+
+## Token and Authentication Management
+
+This backend manages user authentication and API token storage for accessing external APIs, such as Discord, Google, GitHub, Twitch, and YouTube.
+
+## OAuth2 Authentication
+
+User authentication for services such as Discord, Google, and Twitch is handled via OAuth2. The following is an overview of the OAuth2 process for these services.
+
+1. **User Authentication**:
+   - The user authenticates through the external service's OAuth2 flow.
+   - Access and refresh tokens are obtained for API access.
+
+2. **Token Storage**:
+   - Access and refresh tokens are securely stored in the database for each user.
+   - Tokens are refreshed as necessary to maintain access.
+
+## Authentication Routes
+
+The backend provides routes for user authentication, token management, and logout.
+
+### Available Routes
+
+#### 1. Discord Authentication (GET `/discord/auth`)
+
+Redirects the user to the Discord authorization URL to log in and grant access.
+
+#### 2. GitHub Authentication (GET `/github/auth`)
+
+Redirects the user to GitHub's authorization URL for login.
+
+#### 3. Google Authentication (GET `/google/auth`)
+
+Redirects the user to Google's authorization URL for login.
+
+#### 4. Twitch Authentication (GET `/twitch/auth`)
+
+Redirects the user to Twitch's authorization URL for login.
+
+#### 5. Weather Data Retrieval (GET `/weather/:city`)
+
+Fetches weather data for a specified city.
+
+#### 6. YouTube Subscriptions Check (GET `/youtube/check-subscriptions`)
+
+Checks recent videos from the user's YouTube subscriptions.
 
 ## Conclusion
 
-Les routes d'authentification Google permettent une intégration fluide avec l'API Gmail, offrant aux utilisateurs la possibilité d'accéder à leurs emails de manière sécurisée et efficace. En suivant le processus OAuth 2.0, nous garantissons que les données des utilisateurs sont protégées tout en leur fournissant une expérience utilisateur optimale.
+This documentation provides an overview of integrating with external API services in a modular backend. Each service follows a standardized implementation for easy maintenance and scalability. For further security and best practices, ensure tokens are stored securely and user authentication is properly handled.
 
-Pour toute modification ou ajout de nouvelles fonctionnalités concernant l'authentification, il est recommandé de suivre les bonnes pratiques de sécurité et de validation des données. N'hésitez pas à consulter la documentation officielle de Google pour des informations supplémentaires sur l'API Gmail et les meilleures pratiques d'utilisation.
-
-
-
-
+For additional resources and service-specific API details, refer to each external API’s official documentation.
