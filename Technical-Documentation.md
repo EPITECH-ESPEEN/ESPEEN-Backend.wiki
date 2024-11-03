@@ -530,13 +530,9 @@ Redirects the user to Google's authorization URL for login.
 
 Redirects the user to Twitch's authorization URL for login.
 
-#### 5. Weather Data Retrieval (GET `/weather/:city`)
+#### 5. YouTube Authentication via Google Service (GET `/google/auth`)
 
-Fetches weather data for a specified city.
-
-#### 6. YouTube Subscriptions Check (GET `/youtube/check-subscriptions`)
-
-Checks recent videos from the user's YouTube subscriptions.
+Redirects the user to Google's authorization URL for login.
 
 ## Conclusion
 
