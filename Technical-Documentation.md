@@ -76,7 +76,7 @@ The `DiscordApi` class manages integration with the Discord API, including messa
     - `access_token`: Access token for authentication.
   - **Returns :** Result of the specified route.
 
-### 2. GithubRoutes
+### 2. GithubApi
 
 #### API Overview
 
