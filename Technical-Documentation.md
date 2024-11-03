@@ -9,8 +9,8 @@ Welcome to the documentation for the modular backend based on Express, designed 
 - [Base API](#base-api)
 - [Existing API Classes](#existing-api-classes)
   - [DiscordApi](#discordapi)
-  - [GithubApi](#githubapi)
   - [GoogleApi](#googleapi)
+  - [GithubApi](#githubapi)
   - [TwitchApi](#twitchapi)
   - [MeteoApi](#meteoapi)
   - [YoutubeApi](#youtubeapi)
@@ -62,21 +62,154 @@ This backend includes several API classes that manage different services. Each c
 
 ### 1. DiscordApi
 
-The `DiscordApi` class manages integration with the Discord API, including message webhook and channel message fetching.
+#### API Overview
+
+The `DiscordApi` class extends the base `API` class and integrates `DiscordWebhookApi` and `DiscordBotApi` to handle interactions with the Discord platform. This structure uses a `RouteMap` and `ApiMap` to define specific routes and handler functions. The `redirect_to` method facilitates routing requests to defined Discord API actions based on the given parameters.
+
+#### Classes
+
+- **DiscordWebhookApi**: Manages webhook-based messaging for Discord channels.
+- **DiscordBotApi**: Handles bot-based actions, such as receiving messages from specified Discord channels.
 
 #### Methods
 
-- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
-  
-  - **Description :** Routes requests to specific Discord operations based on parameters provided.
-  - **Parameters :**
-    - `name`: The service name.
-    - `routes`: Specific route (`send_message` or `receive_message`).
-    - `params`: Necessary parameters for the method (e.g., message content).
-    - `access_token`: Access token for authentication.
-  - **Returns :** Result of the specified route.
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string, user_uid?: string): Promise<any>`**
+  - **Description**: Directs requests to specific Discord API actions based on provided route information.
+  - **Parameters**:
+    - `name`: Service name (e.g., `webhook` or `bot`).
+    - `routes`: Route path, indicating the action (e.g., `send_message`, `receive_message`).
+    - `params`: Optional parameters for the action.
+    - `access_token`: Optional access token for authentication.
+    - `user_uid`: User identifier for relevant actions.
+  - **Returns**: Result of the specified Discord operation.
 
-### 2. GithubApi
+#### Discord API Routes
+
+##### DiscordWebhookApi Routes
+- **`send_message`**: Sends a message to a specified Discord channel via webhook.
+  - **Handler**: `discordMessageWebhook`
+  - **Parameters**: Expects a message object with a `user_uid` and `data` (message content).
+  - **Description**: Uses the stored webhook URL to send JSON-formatted messages to a Discord channel.
+
+##### DiscordBotApi Routes
+- **`receive_message`**: Retrieves the most recent message from a specified Discord channel.
+  - **Handler**: `checkMessageChannel`
+  - **Parameters**: Expects a user UID.
+  - **Description**: Fetches messages from a specified channel using the Discord bot token. Returns details of the latest message, including the writer and content.
+
+#### OAuth2 Authentication
+
+OAuth2 authentication is configured using the `passport-discord` strategy, allowing secure login through Discord. This includes:
+1. **Session Configuration**: Uses `express-session` to manage user sessions.
+2. **OAuth2 Strategy Setup**: Configures `passport` with Discord’s OAuth2 client credentials and callback URL.
+3. **Scopes**: Requires `identify` and `email` scopes.
+4. **Serialization and Deserialization**: Manages user sessions using `serializeUser` and `deserializeUser` functions in `passport`.
+
+#### Routes
+
+- **`/discord/auth`**: Initiates the OAuth2 login flow with Discord.
+- **`/discord/callback`**: Callback route for Discord OAuth. On successful login, stores access and refresh tokens linked to the user's UID.
+- **`/discord/check-auth`**: Checks if the user is authenticated with Discord.
+- **`/discord/discord-data`**: Retrieves the user’s Discord data if authenticated.
+- **`/discord/logout`**: Logs the user out by removing their Discord token from the database.
+
+#### Route Handlers
+
+Each route handler manages specific Discord API actions:
+
+- **discordMessageWebhook**: Sends a message to a Discord channel using a webhook, if configured.
+- **checkMessageChannel**: Retrieves the most recent message in a specified Discord channel, including the writer’s username and message content.
+
+#### Error Handling
+
+Error handling is implemented to ensure smooth API operations:
+- **Webhook and Bot Actions**: Validates if webhook and bot tokens are configured; logs errors if message delivery fails.
+- **OAuth Errors**: Logs errors encountered during OAuth, with fallback responses for failed authentication.
+
+#### Example Error Handling
+- If fetching messages fails, a detailed error is logged, and a fallback message is returned.
+- Failed message posts due to missing or invalid webhook are logged, with `null` returned to indicate failure.
+
+#### Logout and Session Management
+
+The `logout` route removes the user's Discord token from the database, effectively logging them out of Discord within the application.
+
+- **Logout Endpoint (`/discord/logout`)**: Clears the user’s Discord tokens from the database, terminating their session within the application.
+
+### 2. GoogleApi
+
+#### API Overview
+
+The `GoogleApi` class extends the base `API` class, incorporating `GmailRoutes` to handle Gmail-based actions, such as sending and receiving emails. This structure uses a `RouteMap` and `ApiMap` to define specific routes and corresponding handler functions. The `redirect_to` method enables routing requests to appropriate Google API actions based on the given parameters.
+
+#### Classes
+
+- **GmailRoutes**: Manages Gmail actions like checking for unread emails and sending messages.
+
+#### Methods
+
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string, user_uid?: string): Promise<any>`**
+  - **Description**: Routes to specific Google API actions based on provided parameters.
+  - **Parameters**:
+    - `name`: Service name (e.g., `gmail`).
+    - `routes`: Route path, indicating the action (e.g., `receive_email`, `send_email`).
+    - `params`: Optional parameters for the action.
+    - `access_token`: Optional access token for authentication.
+    - `user_uid`: User identifier for relevant actions.
+  - **Returns**: Result of the specified Google operation.
+
+#### Google API Routes
+
+##### GmailRoutes Routes
+- **`receive_email`**: Checks for unread emails in the user’s Gmail account.
+  - **Handler**: `checkEmails`
+  - **Parameters**: Expects a user UID.
+  - **Description**: Fetches unread messages from the user’s Gmail inbox, returning the content of the latest unread message if available.
+
+- **`send_email`**: Sends an email using the user’s Gmail account.
+  - **Handler**: `sendEmails`
+  - **Parameters**: Requires a message object containing `user_uid` and `data` (email content).
+  - **Description**: Sends an email to the user’s Gmail account based on the stored access token and provided message content.
+
+#### OAuth2 Authentication
+
+OAuth2 authentication is configured using the `google-auth-library` for secure login through Google. This includes:
+1. **Session Configuration**: Uses `express-session` to manage user sessions.
+2. **OAuth2 Setup**: Configures `google.auth.OAuth2` with Google client credentials, callback URL, and required scopes.
+3. **Scopes**: Requires permissions for Gmail read, send, and profile access.
+4. **Token Management**: Access and refresh tokens are securely stored and refreshed as needed.
+
+#### Routes
+
+- **`/google/auth`**: Initiates the OAuth2 login flow with Google, requesting permissions specified in the required scopes.
+- **`/google/oauth2callback`**: Callback route for Google OAuth. On successful login, it retrieves and stores access and refresh tokens linked to the user's UID.
+- **`/google/logout`**: Logs the user out by removing their Google token from the database.
+
+#### Route Handlers
+
+Each route handler manages specific Google API actions:
+
+- **checkEmails**: Retrieves unread messages from the user’s Gmail inbox.
+- **sendEmails**: Sends an email to the user’s Gmail account based on the specified message content.
+
+#### Error Handling
+
+Error handling is implemented to ensure smooth API operations:
+- **Token Management**: If the access token is expired, a refresh token is used to obtain a new one.
+- **OAuth Errors**: Logs errors encountered during OAuth, providing fallback responses for failed authentication.
+
+#### Example Error Handling
+- When fetching unread messages, if the token is invalid or expired, a token refresh attempt is made. If unsuccessful, an error message is returned.
+- Failed email sends due to missing or invalid tokens are logged, with `null` returned to indicate failure.
+
+#### Logout and Session Management
+
+The `logout` route removes the user's Google token from the database, effectively logging them out of Google within the application.
+
+- **Logout Endpoint (`/google/logout`)**: Clears the user’s Google tokens from the database, terminating their session within the application.
+
+
+### 3. GithubApi
 
 #### API Overview
 
@@ -229,35 +362,129 @@ The `logout` route removes the user's Twitch token from the database, effectivel
 
 ### 5. MeteoApi
 
-The `MeteoApi` class manages weather data requests, integrating with an external weather API.
+
+#### API Overview
+
+The `MeteoApi` class extends the base `API` class and uses a `RouteMap` to define supported routes and their corresponding handler functions. The `redirect_to` method facilitates routing requests to specific weather-related actions based on the provided route name.
 
 #### Methods
 
-- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
-  
-  - **Description :** Fetches weather data for a specified location.
-  - **Parameters :**
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string, user_uid?: string): Promise<any>`**
+  - **Description**: Routes to specific Meteo API actions based on provided parameters.
+  - **Parameters**:
     - `name`: Service name.
-    - `routes`: Route path (`get_weather`).
-    - `params`: Location details.
-    - `access_token`: (Not used).
-  - **Returns :** JSON object with weather data.
+    - `routes`: Route path (e.g., `get_weather`).
+    - `params`: Necessary parameters.
+    - `access_token`: Optional access token for authentication.
+    - `user_uid`: User identifier for relevant actions.
+  - **Returns**: Result of the specified weather operation.
+
+#### Meteo API Routes
+
+##### MeteoApi Routes
+- **`get_weather`**: Retrieves current weather information for a specified city.
+  - **Handler**: `getWeather`
+  - **Parameters**: Expects a message object containing `user_uid` for identifying the user.
+  - **Description**: Fetches the current weather data for the city associated with the user’s `user_uid` from `ApiKey`. Returns the current temperature and city name in a formatted message.
+
+#### Weather Retrieval Functions
+
+- **`getCurrentWeather`**
+  - **Description**: Fetches weather data from OpenWeatherMap for a city specified in the URL parameters.
+  - **Route**: Accessible via an HTTP GET request at `/weather/:city`.
+  - **Returns**: JSON response with current weather data for the specified city.
+
+- **`getWeather`**
+  - **Description**: Uses stored user data (city and API key) to retrieve weather information from `WeatherAPI`.
+  - **Parameters**:
+    - `message`: Message object containing `user_uid` to identify the user and retrieve associated city information.
+  - **Returns**: A message object containing the current temperature for the user's city in a structured format.
+
+#### Error Handling
+
+Error handling is implemented across functions to ensure smooth API operations:
+- **Invalid User or API Key**: If a user or API key is not found, a fallback message is returned.
+- **API Request Errors**: Logs errors if the weather API request fails and returns a default message.
+
+#### Example Error Handling
+- If `getWeather` fails to retrieve data due to an invalid API key or missing city, the error is logged, and a default message is returned.
+- `getCurrentWeather` returns a JSON error response if the request to OpenWeatherMap fails.
+
+#### Example Route
+
+- **GET `/weather/:city`**
+  - Fetches weather information for the specified `city` parameter.
+  - **Example Response**: `{ "temperature": 18, "city": "Paris" }`
+
+
 
 ### 6. YoutubeApi
 
-The `YoutubeApi` class handles YouTube API interactions, specifically checking for new videos on subscribed channels.
+#### API Overview
+
+The `YoutubeApi` class extends the base `API` class, utilizing `RouteMap` to define available routes and their handler functions. The `redirect_to` method enables routing requests to specific YouTube API actions based on provided parameters.
 
 #### Methods
 
-- **`redirect_to(name: string, routes: string, params?: any, access_token?: string): Promise<any>`**
-  
-  - **Description :** Checks for recent videos from subscribed YouTube channels.
-  - **Parameters :**
-    - `name`: Service name.
-    - `routes`: Route path (`new_video`).
-    - `params`: Necessary parameters.
-    - `access_token`: Access token for YouTube API.
-  - **Returns :** Recent video data.
+- **`redirect_to(name: string, routes: string, params?: any, access_token?: string, user_uid?: string): Promise<any>`**
+  - **Description**: Routes to specific YouTube API actions based on the provided parameters.
+  - **Parameters**:
+    - `name`: Service name (e.g., "new_video").
+    - `routes`: Route path indicating the action (e.g., `new_video`).
+    - `params`: Additional parameters for the action.
+    - `access_token`: Access token for authentication.
+    - `user_uid`: User identifier for relevant actions.
+  - **Returns**: Result of the specified YouTube operation.
+
+#### YouTube API Routes
+
+##### YoutubeApi Routes
+- **`new_video`**: Checks for recent videos from the user’s subscribed YouTube channels.
+  - **Handler**: `checkRecentVideosFromSubscriptions`
+  - **Parameters**: Expects a `user_uid` to identify the user.
+  - **Description**: Retrieves the latest videos from the first subscribed channel of the user. Returns a structured message including the channel name, channel ID, and details of recent videos.
+
+#### YouTube Utility Functions
+
+- **`getSubscribedChannels`**
+  - **Description**: Retrieves the list of YouTube channels that the user is subscribed to.
+  - **Parameters**:
+    - `user_uid`: Unique identifier for the user, used to retrieve their stored YouTube API key.
+  - **Returns**: An array of `ChannelInfo` objects, each containing the `id` and `name` of a subscribed channel.
+
+- **`getRecentVideos`**
+  - **Description**: Retrieves recent videos from a specific YouTube channel.
+  - **Parameters**:
+    - `channelId`: The ID of the channel from which to fetch recent videos.
+  - **Returns**: List of video items with each containing details such as the title and video ID.
+
+#### Example Usage
+
+1. **Route `new_video`**: Fetches recent videos from the user's subscribed channels.
+   - **Example Input**: User ID as `user_uid`.
+   - **Example Output**:
+     ```json
+     {
+       "data": "Channel: ExampleChannel (ID: exampleChannelID)\nRecent Videos:\nTitle: VideoTitle1, Video ID: VideoID1\nTitle: VideoTitle2, Video ID: VideoID2",
+       "user_uid": "user123"
+     }
+     ```
+
+2. **getSubscribedChannels**: Called internally to fetch a list of channels the user is subscribed to.
+   - **Output**: List of `ChannelInfo` objects with channel `id` and `name`.
+
+3. **getRecentVideos**: Retrieves the latest videos from a specific channel, typically identified via `getSubscribedChannels`.
+
+#### Error Handling
+
+Error handling is implemented throughout:
+- **Missing API Key**: Logs an error if the user's API key is missing and returns an empty channel list.
+- **API Request Failures**: Logs errors if requests to the YouTube API fail, with fallback `null` values returned to the calling function.
+
+#### Example Error Handling
+- When `getSubscribedChannels` fails to retrieve channels due to an invalid or missing token, an error is logged, and an empty list is returned.
+- If `getRecentVideos` encounters an issue, such as an invalid channel ID, the error is logged, and `null` is returned to indicate failure.
+
 
 ---
 
